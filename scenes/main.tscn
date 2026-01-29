@@ -1,0 +1,359 @@
+[gd_scene load_steps=18 format=3 uid="uid://dty6djbk6pbj8"]
+
+[ext_resource type="Script" uid="uid://bc0hcncms8vfe" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" uid="uid://c2a7rfcrhpm1k" path="res://scripts/game_manager.gd" id="2_gm"]
+[ext_resource type="Script" uid="uid://dy47c0wudmv7p" path="res://scripts/player.gd" id="3_player"]
+[ext_resource type="Script" uid="uid://boi3iidexl35" path="res://scripts/trigger_zone.gd" id="4_trigger"]
+[ext_resource type="PackedScene" uid="uid://cs68hqwgbfdju" path="res://models/jetbridge.glb" id="5_jetbridge"]
+[ext_resource type="PackedScene" uid="uid://bn56487bsbax6" path="res://models/aisle.glb" id="6_aisle"]
+[ext_resource type="PackedScene" uid="uid://cdoyua8rs5pny" path="res://models/seat.glb" id="7_seat"]
+[ext_resource type="FontFile" path="res://fonts/Caudex-Regular.ttf" id="8_font"]
+[ext_resource type="FontFile" path="res://fonts/Caudex-Bold.ttf" id="9_font_bold"]
+[ext_resource type="AudioStream" path="res://audio/jetbridge.ogg" id="10_jetbridge_audio"]
+[ext_resource type="AudioStream" path="res://audio/plane.ogg" id="11_plane_audio"]
+[ext_resource type="AudioStream" path="res://audio/footsteps.ogg" id="12_footsteps_audio"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.25
+height = 1.4
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_trigger"]
+size = Vector3(2, 2.8027344, 4.359375)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(4, 0.2, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall"]
+size = Vector3(0.2, 3, 30)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_back_wall"]
+size = Vector3(6, 3, 0.2)
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="GameManager" type="Node" parent="."]
+script = ExtResource("2_gm")
+test_mode = true
+test_flight_duration = 60.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 10, 0)
+shadow_enabled = true
+
+[node name="Player" type="CharacterBody3D" parent="." groups=["player"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("3_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="FootstepsAudio" type="AudioStreamPlayer" parent="Player"]
+stream = ExtResource("12_footsteps_audio")
+autoplay = false
+
+[node name="Scenes" type="Node3D" parent="."]
+
+[node name="Jetbridge" type="Node3D" parent="Scenes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18055314, 0)
+
+[node name="Model" parent="Scenes/Jetbridge" instance=ExtResource("5_jetbridge")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.009710789, 0.035442352, 0.034809113)
+
+[node name="SpawnPoint" type="Node3D" parent="Scenes/Jetbridge"]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -0.26322418, 0.96265596, -9.989209)
+
+[node name="EndTrigger" type="Area3D" parent="Scenes/Jetbridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 2.2946324)
+script = ExtResource("4_trigger")
+trigger_name = "jetbridge_end"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Scenes/Jetbridge/EndTrigger"]
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="Floor" type="StaticBody3D" parent="Scenes/Jetbridge"]
+
+[node name="FloorCollision" type="CollisionShape3D" parent="Scenes/Jetbridge/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="LeftWall" type="CollisionShape3D" parent="Scenes/Jetbridge/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.88977504, 1.5, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="RightWall" type="CollisionShape3D" parent="Scenes/Jetbridge/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.770874, 1.5, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="BackWall" type="CollisionShape3D" parent="Scenes/Jetbridge/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -10.386276)
+shape = SubResource("BoxShape3D_back_wall")
+
+[node name="Aisle" type="Node3D" parent="Scenes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 70.399956)
+
+[node name="Model" parent="Scenes/Aisle" instance=ExtResource("6_aisle")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.02785492, -9.536743e-07, -21.46827)
+
+[node name="SpawnPoint" type="Node3D" parent="Scenes/Aisle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2488932, 1.0811416, -16.489407)
+
+[node name="EndTrigger" type="Area3D" parent="Scenes/Aisle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -10)
+script = ExtResource("4_trigger")
+trigger_name = "aisle_end"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Scenes/Aisle/EndTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7787231, 0.4013672, -18.187946)
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="Floor" type="StaticBody3D" parent="Scenes/Aisle"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -15)
+
+[node name="FloorCollision" type="CollisionShape3D" parent="Scenes/Aisle/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="LeftWall" type="CollisionShape3D" parent="Scenes/Aisle/Floor"]
+transform = Transform3D(0.9946615, 0, -0.103191845, 0, 1, 0, 0.103191845, 0, 0.9946615, -1.1862904, 1.5, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="RightWall" type="CollisionShape3D" parent="Scenes/Aisle/Floor"]
+transform = Transform3D(0.9903868, 0, -0.13832617, 0, 1, 0, 0.13832617, 0, 0.9903868, -0.1773274, 1.5, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="BackWall" type="CollisionShape3D" parent="Scenes/Aisle/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 1.3109283)
+shape = SubResource("BoxShape3D_back_wall")
+
+[node name="Seat" type="Node3D" parent="Scenes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 147.28802)
+
+[node name="Model" parent="Scenes/Seat" instance=ExtResource("7_seat")]
+
+[node name="SpawnPoint" type="Node3D" parent="Scenes/Seat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6721675, 0)
+
+[node name="SeatTrigger" type="Area3D" parent="Scenes/Seat"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -2)
+script = ExtResource("4_trigger")
+trigger_name = "seat"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Scenes/Seat/SeatTrigger"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.30342758, 1.1796875)
+shape = SubResource("BoxShape3D_trigger")
+
+[node name="Floor" type="StaticBody3D" parent="Scenes/Seat"]
+
+[node name="FloorCollision" type="CollisionShape3D" parent="Scenes/Seat/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="LeftWall" type="CollisionShape3D" parent="Scenes/Seat/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 1.5, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="RightWall" type="CollisionShape3D" parent="Scenes/Seat/Floor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.5, 0)
+shape = SubResource("BoxShape3D_wall")
+
+[node name="JetbridgeAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_jetbridge_audio")
+autoplay = false
+
+[node name="PlaneAudio" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_plane_audio")
+autoplay = false
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="StartScreen" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="UI/StartScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.05, 0.1, 1)
+
+[node name="Title" type="Label" parent="UI/StartScreen"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 150.0
+offset_right = 400.0
+offset_bottom = 250.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("9_font_bold")
+theme_override_font_sizes/font_size = 72
+text = "FLIGHT TO SFO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Subtitle" type="Label" parent="UI/StartScreen"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 260.0
+offset_right = 400.0
+offset_bottom = 320.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 24
+text = "Can you survive an 8-hour flight?"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StartButton" type="Button" parent="UI/StartScreen"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 400.0
+offset_right = 150.0
+offset_bottom = 460.0
+grow_horizontal = 2
+theme_override_fonts/font = ExtResource("9_font_bold")
+theme_override_font_sizes/font_size = 28
+text = "BOARD FLIGHT"
+
+[node name="Instructions" type="Label" parent="UI/StartScreen"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -300.0
+offset_top = -100.0
+offset_right = 300.0
+offset_bottom = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 18
+text = "WASD to move | Mouse to look | ESC to release cursor"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PhaseLabel" type="Label" parent="UI"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 20.0
+offset_right = 200.0
+offset_bottom = 50.0
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 24
+text = "Walking down the jetbridge..."
+horizontal_alignment = 1
+
+[node name="TimeLabel" type="Label" parent="UI"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -250.0
+offset_top = -120.0
+offset_right = 250.0
+offset_bottom = -20.0
+theme_override_fonts/font = ExtResource("9_font_bold")
+theme_override_font_sizes/font_size = 36
+text = "Elapsed: 00:00:00
+Remaining: 08:00:00"
+horizontal_alignment = 1
+
+[node name="PromptLabel" type="Label" parent="UI"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -200.0
+offset_top = -60.0
+offset_right = 200.0
+offset_bottom = -30.0
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 18
+text = "WASD to move, Mouse to look"
+horizontal_alignment = 1
+
+[node name="WinScreen" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="UI/WinScreen"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="WinLabel" type="Label" parent="UI/WinScreen"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -200.0
+offset_right = 400.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_fonts/font = ExtResource("9_font_bold")
+theme_override_font_sizes/font_size = 48
+text = "YOU SURVIVED THE FLIGHT!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WinSubtitle" type="Label" parent="UI/WinScreen"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -120.0
+offset_right = 400.0
+offset_bottom = -60.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_fonts/font = ExtResource("8_font")
+theme_override_font_sizes/font_size = 28
+text = "Congratulations, you absolute maniac."
+horizontal_alignment = 1
+vertical_alignment = 1

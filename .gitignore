@@ -1,0 +1,42 @@
+# Godot 4+ specific ignores
+.godot/
+
+# Godot-specific ignores
+*.translation
+
+# Imported textures and samples
+.import/
+
+# Mac files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Human materials (source files, not for distribution)
+human-materials-ignore/
+
+# Downloaded assets
+Caudex.zip
+Caudex/
+
+# Symlinks to external files
+agents.md
+GAME_INTEGRATION.md
+games.json
+
+# Export presets (contains local paths)
+export_presets.cfg
+
+# Claude config
+.claude/
+
+# Old web exports (only keep 848 and 848-nft)
+WEB_EXPORTS/511/
+WEB_EXPORTS/515/
+WEB_EXPORTS/815/
+WEB_EXPORTS/842/
+WEB_EXPORTS/843/
+
+# Large binary files (use Git LFS or external hosting)
+*.pck
+*.wasm
